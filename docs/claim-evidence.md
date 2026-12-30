@@ -1,6 +1,6 @@
 # Claim-to-evidence table (CreditCardFraudDetection)
 
-Evidence types: **README-reported** (original run, not reproduced), **regenerated** (recomputed from committed outputs), **test**, **CI**, **not run**. State on branch `improve/portfolio-refinement` (head 2ff0e88, CI run 43156061075 green). The data are a **simulated** Kaggle (Sparkov) dataset; nothing here is real bank data and no live monitoring exists.
+Evidence types: **README-reported** (original run, not reproduced), **regenerated** (recomputed from committed outputs), **test**, **CI**, **not run**. State as of November 2026. The data are a **simulated** Kaggle (Sparkov) dataset; nothing here is real bank data and no live monitoring exists.
 
 | Claim | Status | Evidence type | Where | Caveat |
 |---|---|---|---|---|
