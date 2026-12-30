@@ -1,0 +1,38 @@
+{
+  "published_features": {
+    "pr_auc": 0.9126013678765428,
+    "at_published_threshold": {
+      "threshold": 0.12,
+      "precision": 0.5390693590869183,
+      "recall": 0.9177877428998505,
+      "fpr": 0.004733482400461627,
+      "fraud_dollars_caught": 0.9858281367221513
+    },
+    "at_own_threshold": {
+      "threshold": 0.12,
+      "precision": 0.5390693590869183,
+      "recall": 0.9177877428998505,
+      "fpr": 0.004733482400461627,
+      "fraud_dollars_caught": 0.9858281367221513
+    },
+    "fit_seconds": 56
+  },
+  "with_history": {
+    "pr_auc": 0.9705656080715227,
+    "at_published_threshold": {
+      "threshold": 0.12,
+      "precision": 0.767580452920143,
+      "recall": 0.9626307922272048,
+      "fpr": 0.0017581506058857472,
+      "fraud_dollars_caught": 0.993133007921764
+    },
+    "at_own_threshold": {
+      "threshold": 0.06,
+      "precision": 0.5779735682819384,
+      "recall": 0.9805680119581465,
+      "fpr": 0.004318739180611656,
+      "fraud_dollars_caught": 0.9950840304860031
+    },
+    "fit_seconds": 35
+  }
+}

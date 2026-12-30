@@ -18,6 +18,81 @@ not just a classification problem: model choice, decision thresholds, false
 positives, investigator capacity, explainability, and monitoring all have to
 work together for a fraud system to be genuinely useful.
 
+## Upgrade: cardholder history and XGBoost
+
+The original model judged each transaction on its own. The upgrade adds what the
+card did before (spend against its usual amount, recent transaction counts, first
+time at a merchant or category), tunes three model families, calibrates the score
+and alerts on expected money. All data is simulated.
+
+**Test set, 555,719 transactions, 2,145 frauds, scored once with every choice frozen:**
+
+| Measure | Original | Upgraded |
+|---|---|---|
+| PR-AUC | 0.877 | **0.976** |
+| Fraud caught (recall) | 90.9% | **93.8%** |
+| Precision | 42.4% | **77.6%** |
+| Alerts to review | 4,604 | **2,591** |
+| Fraud dollars caught | 98.9% | 99.2% |
+| Money lost, assumed costs | $40,383 | **$22,848** |
+
+**The upgrade did not pass its own adoption rule.** The rule, set before modeling,
+required PR-AUC and fraud dollars caught to both improve with a 95% interval above
+zero. Intervals resample whole cards (924 of them), 1,000 times.
+
+| Difference, upgraded minus original | Value | 95% interval | Part of the rule |
+|---|---|---|---|
+| PR-AUC | +0.099 | +0.084 to +0.116 | yes, passed |
+| Fraud dollars caught | +0.3 points | -0.17 to +0.76 points | yes, **failed** |
+| Money lost | -$17,535 | -$22,815 to -$12,399 | no, secondary |
+
+The original already caught 98.9% of fraud dollars, which left little to gain. The
+scoring endpoint serves the upgraded model anyway, for its lower review load and
+money lost. That is a judgement made after seeing the result, not a pass.
+
+### How it was built
+
+- **History features** (`src/history.py`) use only strictly earlier transactions on
+  the same card and never use fraud labels. Tests check that later rows cannot
+  change earlier features.
+- **Most of the gain is the features.** With the same Random Forest and default
+  settings, adding them moved validation PR-AUC from 0.913 to 0.971.
+- **Model choice** used three 6-week folds ending before the validation window,
+  tuned with Optuna and tracked in MLflow. Mean fold PR-AUC: XGBoost 0.990,
+  LightGBM 0.988, Random Forest 0.978.
+- **Calibration** (sigmoid) turns the score into a probability.
+- **Alert rule:** alert when `probability x amount` exceeds the cost of checking
+  ($5 per review, plus $2 if the customer was legitimate). These costs are
+  assumptions (`src/cost.py`). On the validation window the upgraded model lost
+  less money than the original in all 18 cost settings tried.
+
+The comparison changes the model and the alert rule together, so the money figure
+does not separate the two. Recorded outputs are in `results/`
+(`model_comparison.json`, `threshold_decision.json`, `frozen_before_test.json`,
+`test_once.json`).
+
+### Scoring endpoint
+
+`src/api.py` takes one transaction plus the card's earlier transactions and returns
+the probability, the alert decision and the expected loss. It stores nothing. It
+computes features with the training code, and a test checks that one-at-a-time
+scoring matches batch scoring.
+
+```sh
+python scripts/export_model.py      # writes service/artifacts/ (needs the data)
+uvicorn api:app --app-dir src       # http://localhost:8000/docs
+```
+
+```sh
+docker build -t fraud-scoring .
+docker run --rm -p 8000:8000 fraud-scoring
+```
+
+It has no authentication and is a demonstration, not something to expose publicly
+as it is.
+
+The dashboard and the sections below describe the **original** model.
+
 ## Dataset
 
 - **Source:** [Kaggle — Credit Card Transactions Fraud Detection Dataset](https://www.kaggle.com/datasets/kartik2112/fraud-detection) (`fraudTrain.csv` / `fraudTest.csv`), a Sparkov-simulated dataset of synthetic cardholders and merchants with injected fraud.
@@ -48,7 +123,7 @@ Data Audit → Split → Baseline → Model Comparison → Threshold Optimizatio
 → Risk Ranking → Error Analysis → Explainability → Fraud Rules → Monitoring
 ```
 
-- **Split:** `fraudTest.csv` is held out untouched until final evaluation. Validation is the last 6 weeks of `fraudTrain.csv` (2020-05-10 to 2020-06-21, 111,581 transactions); everything before that is training data (1,185,094 transactions).
+- **Split:** `fraudTest.csv` is held out until final evaluation (once for the original model, once for the upgrade). Validation is the last 6 weeks of `fraudTrain.csv` (2020-05-10 to 2020-06-21, 111,581 transactions); everything before that is training data (1,185,094 transactions).
 - **Preprocessing:** row-local feature engineering (hour, day-of-week, age from date of birth, haversine distance between cardholder and merchant) plus a `ColumnTransformer` (scaling + one-hot encoding) fit only on the training split.
 - **Imbalance handling:** compared empirically, not assumed. For Logistic Regression, class weighting and SMOTE (train-only, 10% target) barely moved PR-AUC (0.263 untouched vs. 0.183 class-weighted vs. 0.255 SMOTE) — the real effect was on threshold calibration, not ranking quality.
 
@@ -184,9 +259,9 @@ bins) for meaningful drift detection.*
 
 ![Model monitoring: weekly batches on the held-out test period](docs/screenshots/model_monitoring_chart.png)
 
-`fraudTest.csv` was replayed as 29 weekly batches — the **first and only**
-use of the test set anywhere in this project; every prior modeling decision
-used the validation split exclusively.
+`fraudTest.csv` was replayed as 29 weekly batches. This was the original model's
+first and only use of the test set; its modeling decisions used the validation
+split exclusively.
 
 > On genuinely unseen future data, recall and false-positive rate hold up
 > almost exactly (0.909 vs. validation's 0.918 recall; 0.0048 vs. 0.0047
@@ -202,6 +277,8 @@ exactly the kind of pattern this setup exists to catch.
 ## Limitations
 
 - **Simulated data.** Labels come from a transaction simulator's fraud-injection logic, not real chargebacks, investigator confirmations, or cardholder disputes. Patterns learned here (e.g., "amount dominates, geography doesn't matter") reflect this simulator's generation process and may not transfer to real-world fraud, which is often geographically anomalous in ways this data isn't.
+- **History features may not carry over.** The simulator may make each card's habits more regular than real ones, so the gain from history could be smaller on real data.
+- **The test set has now been used twice**, once per model. It should not be used to choose anything further.
 - **Historical, not live.** All evaluation is retrospective on a fixed 2019–2020 window; no feedback loop with real investigator outcomes exists.
 - **No real investigator feedback loop.** Precision/recall are measured against the simulator's ground truth, not against what investigators would actually confirm as fraud after review.
 - **No device- or session-level signal.** No IP address, device fingerprint, or session behavior data is available — features real fraud systems often rely on heavily.
@@ -222,6 +299,9 @@ FraudDetection/
 │   ├── 03_threshold_analysis.ipynb
 │   └── 04_error_analysis.ipynb
 ├── src/
+│   ├── history.py                (past-only cardholder features)
+│   ├── scoring.py, api.py        (scoring endpoint)
+│   ├── cost.py
 │   ├── preprocessing.py
 │   ├── train.py
 │   ├── evaluate.py
@@ -230,6 +310,10 @@ FraudDetection/
 │   └── build_deploy_assets.py
 ├── app/
 │   └── app.py
+├── scripts/                     (experiments, export, reports)
+├── results/                     (recorded outputs)
+├── service/artifacts/           (model served by the endpoint)
+├── Dockerfile
 ├── models/                      (not committed — generated by notebooks)
 ├── tests/
 │   ├── conftest.py
@@ -252,7 +336,14 @@ pip install -r requirements.txt
 # Run notebooks 01-04 in order (regenerates models/ artifacts)
 jupyter notebook notebooks/
 
-# Run the test suite and lint (48 tests run by default; also run by GitHub Actions on push)
+# Reproduce the upgrade (needs data/ and requirements-train.txt)
+pip install -r requirements-train.txt
+python scripts/compare_models.py
+python scripts/decide_threshold.py
+python scripts/export_model.py
+# scripts/test_once.py refuses to run while results/test_once.json exists
+
+# Run the test suite and lint (56 tests collected, 1 skipped by default; also run by GitHub Actions on push)
 pytest -q --cov=src
 ruff check src tests app
 
@@ -276,4 +367,4 @@ These additions use only the committed scored files `app/assets/{val,test}_score
 - **Paired comparison:** Random Forest vs an amount-only ranking baseline (PR-AUC difference about +0.71 on validation and +0.74 on test, intervals excluding zero). **The paired comparison between the leading models (Random Forest vs XGBoost) has not been done**: XGBoost scores are not committed, and producing them needs the Kaggle data and retraining.
 - **Cost-sensitive thresholds** (`src/cost.py`, `scripts/cost_report.py` -> `results/cost_sensitivity.md`): expected cost = unrecovered missed-fraud amount + review cost per alert + friction cost per false alert, with an optional review-capacity cap. **Every cost value is an assumption** (simulated data has no real costs). Thresholds are chosen on validation and costed on test. Across the 24 assumption sets without a cap, the cost-optimal threshold ranges from 0.04 to 0.44 (README point: 0.12), so the fixed-FPR operating point is near-optimal for some assumptions and costs noticeably more than the optimum for others (see the table).
 - **App check:** `git lfs pull` fetches both model files from the remote (random forest 70 MB, so the LFS objects are present). All six pages of `app/app.py` render without exceptions under the pinned dependencies (`RUN_SLOW=1 pytest tests/test_app_smoke.py`, headless Streamlit AppTest, about 100 s). No hosted copy of the app is deployed.
-- Still not done: rolling-origin validation and the RF vs XGBoost comparison (both need the raw Kaggle data).
+- The RF vs XGBoost comparison and time-ordered folds are covered by the upgrade above, on the history features.

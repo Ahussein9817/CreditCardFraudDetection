@@ -1,0 +1,70 @@
+{
+  "random_forest": {
+    "fold_pr_auc": [
+      0.9772869538210499,
+      0.9769411314308537,
+      0.9784293324857314
+    ],
+    "fold_pr_auc_mean": 0.9775524725792116,
+    "params": {
+      "n_estimators": 100,
+      "min_samples_leaf": 3,
+      "max_features": "sqrt",
+      "class_weight": "balanced"
+    },
+    "threshold_from_folds": 0.11,
+    "final_pr_auc": 0.9711349589528806,
+    "final_recall": 0.9775784753363229,
+    "final_precision": 0.5647668393782384,
+    "final_fpr": 0.004544143104443162,
+    "final_fraud_dollars_caught": 0.9941541665687885
+  },
+  "xgboost": {
+    "fold_pr_auc": [
+      0.9910924850556045,
+      0.990711042001668,
+      0.9872981299287379
+    ],
+    "fold_pr_auc_mean": 0.9897005523286703,
+    "params": {
+      "n_estimators": 400,
+      "learning_rate": 0.10718299178090258,
+      "reg_lambda": 0.2210221702223014,
+      "subsample": 0.8839051451399517,
+      "colsample_bytree": 0.7583020616648298,
+      "scale_pos_weight": 14.742905526853045,
+      "max_depth": 8,
+      "min_child_weight": 2.652453074700641
+    },
+    "threshold_from_folds": 0.01,
+    "final_pr_auc": 0.9846074369604781,
+    "final_recall": 0.976083707025411,
+    "final_precision": 0.8081683168316832,
+    "final_fpr": 0.0013975043277553376,
+    "final_fraud_dollars_caught": 0.9941586501605207
+  },
+  "lightgbm": {
+    "fold_pr_auc": [
+      0.9871324025040057,
+      0.9894060080545638,
+      0.9872394737614192
+    ],
+    "fold_pr_auc_mean": 0.9879259614399962,
+    "params": {
+      "n_estimators": 400,
+      "learning_rate": 0.0964847616127531,
+      "reg_lambda": 11.328358155362581,
+      "subsample": 0.9518354803785278,
+      "colsample_bytree": 0.9564975216710717,
+      "scale_pos_weight": 1.3409739121944217,
+      "num_leaves": 112,
+      "min_child_samples": 255
+    },
+    "threshold_from_folds": 0.01,
+    "final_pr_auc": 0.9821831426457686,
+    "final_recall": 0.9730941704035875,
+    "final_precision": 0.8378378378378378,
+    "final_fpr": 0.0011360357761107905,
+    "final_fraud_dollars_caught": 0.993865593802763
+  }
+}

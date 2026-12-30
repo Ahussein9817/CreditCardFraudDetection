@@ -1,0 +1,25 @@
+{
+  "frozen_at": "2026-12-30T09:36:49-06:00",
+  "model": "xgboost",
+  "params": {
+    "n_estimators": 400,
+    "learning_rate": 0.10718299178090258,
+    "reg_lambda": 0.2210221702223014,
+    "subsample": 0.8839051451399517,
+    "colsample_bytree": 0.7583020616648298,
+    "scale_pos_weight": 14.742905526853045,
+    "max_depth": 8,
+    "min_child_weight": 2.652453074700641
+  },
+  "calibration": "sigmoid",
+  "rule": "amount_aware",
+  "fixed_threshold": 0.05623413251903491,
+  "costs": {
+    "review_cost_per_alert": 5.0,
+    "fp_friction_cost": 2.0,
+    "recovery_rate": 0.0
+  },
+  "published_threshold": 0.12,
+  "adoption_rule": "PR-AUC and fraud dollars caught both improve, 95% card-bootstrap interval above zero",
+  "secondary_only": "money lost"
+}

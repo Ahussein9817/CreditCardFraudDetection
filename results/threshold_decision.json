@@ -1,0 +1,216 @@
+{
+  "model": "xgboost",
+  "costs": {
+    "review_cost_per_alert": 5.0,
+    "fp_friction_cost": 2.0,
+    "recovery_rate": 0.0
+  },
+  "calibration_on_newest_fold": {
+    "raw": {
+      "brier": 0.00033882795833051205,
+      "log_loss": 0.0016161671373993158
+    },
+    "sigmoid": {
+      "brier": 0.00035389495315030217,
+      "log_loss": 0.0015798386884853244
+    },
+    "isotonic": {
+      "brier": 0.0003491124080028385,
+      "log_loss": 0.0018514530966058373
+    }
+  },
+  "calibration": "sigmoid",
+  "fold_money_lost": {
+    "fixed_threshold": 12901.25,
+    "amount_aware": 12086.27
+  },
+  "rule": "amount_aware",
+  "fixed_threshold": 0.05623413251903491,
+  "final_new": {
+    "pr_auc": 0.984607436960478,
+    "recall": 0.9521674140508222,
+    "precision": 0.8381578947368421,
+    "fpr": 0.0011089873052510099,
+    "alerts": 760,
+    "fraud_dollars_caught": 0.9931869760627363,
+    "money_lost": 6522.86
+  },
+  "final_published": {
+    "pr_auc": 0.9126013678765428,
+    "recall": 0.9177877428998505,
+    "precision": 0.5390693590869183,
+    "fpr": 0.004733482400461627,
+    "alerts": 1139,
+    "fraud_dollars_caught": 0.9858281367221513,
+    "money_lost": 11897.150000000001
+  },
+  "differences": {
+    "pr_auc": {
+      "value": 0.07200606908393525,
+      "ci95": [
+        0.05018070198215763,
+        0.09796704218519352
+      ]
+    },
+    "fraud_dollars_caught": {
+      "value": 0.0073588393405850175,
+      "ci95": [
+        -0.001453288471020347,
+        0.01684035083046523
+      ]
+    },
+    "money_lost": {
+      "value": -5374.290000000002,
+      "ci95": [
+        -8796.477249999996,
+        -2259.749750000001
+      ]
+    }
+  },
+  "sensitivity": [
+    {
+      "review": 2.0,
+      "friction": 0.0,
+      "recovery": 0.0,
+      "rule": "fixed_threshold",
+      "new_lost": 3879.6800000000003,
+      "published_lost": 7430.150000000001
+    },
+    {
+      "review": 2.0,
+      "friction": 0.0,
+      "recovery": 0.3,
+      "rule": "fixed_threshold",
+      "new_lost": 3268.9759999999997,
+      "published_lost": 5884.505
+    },
+    {
+      "review": 2.0,
+      "friction": 2.0,
+      "recovery": 0.0,
+      "rule": "amount_aware",
+      "new_lost": 4313.219999999999,
+      "published_lost": 8480.150000000001
+    },
+    {
+      "review": 2.0,
+      "friction": 2.0,
+      "recovery": 0.3,
+      "rule": "amount_aware",
+      "new_lost": 3469.854,
+      "published_lost": 6934.505
+    },
+    {
+      "review": 2.0,
+      "friction": 10.0,
+      "recovery": 0.0,
+      "rule": "fixed_threshold",
+      "new_lost": 4528.95,
+      "published_lost": 12680.150000000001
+    },
+    {
+      "review": 2.0,
+      "friction": 10.0,
+      "recovery": 0.3,
+      "rule": "fixed_threshold",
+      "new_lost": 3869.265,
+      "published_lost": 11134.505000000001
+    },
+    {
+      "review": 5.0,
+      "friction": 0.0,
+      "recovery": 0.0,
+      "rule": "amount_aware",
+      "new_lost": 6280.37,
+      "published_lost": 10847.150000000001
+    },
+    {
+      "review": 5.0,
+      "friction": 0.0,
+      "recovery": 0.3,
+      "rule": "amount_aware",
+      "new_lost": 5531.629999999999,
+      "published_lost": 9301.505000000001
+    },
+    {
+      "review": 5.0,
+      "friction": 2.0,
+      "recovery": 0.0,
+      "rule": "amount_aware",
+      "new_lost": 6522.86,
+      "published_lost": 11897.150000000001
+    },
+    {
+      "review": 5.0,
+      "friction": 2.0,
+      "recovery": 0.3,
+      "rule": "amount_aware",
+      "new_lost": 5670.365,
+      "published_lost": 10351.505000000001
+    },
+    {
+      "review": 5.0,
+      "friction": 10.0,
+      "recovery": 0.0,
+      "rule": "amount_aware",
+      "new_lost": 6933.27,
+      "published_lost": 16097.150000000001
+    },
+    {
+      "review": 5.0,
+      "friction": 10.0,
+      "recovery": 0.3,
+      "rule": "amount_aware",
+      "new_lost": 6034.248,
+      "published_lost": 14551.505000000001
+    },
+    {
+      "review": 15.0,
+      "friction": 0.0,
+      "recovery": 0.0,
+      "rule": "amount_aware",
+      "new_lost": 12902.36,
+      "published_lost": 22237.15
+    },
+    {
+      "review": 15.0,
+      "friction": 0.0,
+      "recovery": 0.3,
+      "rule": "amount_aware",
+      "new_lost": 11713.97,
+      "published_lost": 20691.505
+    },
+    {
+      "review": 15.0,
+      "friction": 2.0,
+      "recovery": 0.0,
+      "rule": "amount_aware",
+      "new_lost": 13037.36,
+      "published_lost": 23287.15
+    },
+    {
+      "review": 15.0,
+      "friction": 2.0,
+      "recovery": 0.3,
+      "rule": "amount_aware",
+      "new_lost": 11744.356,
+      "published_lost": 21741.505
+    },
+    {
+      "review": 15.0,
+      "friction": 10.0,
+      "recovery": 0.0,
+      "rule": "amount_aware",
+      "new_lost": 13280.109999999999,
+      "published_lost": 27487.15
+    },
+    {
+      "review": 15.0,
+      "friction": 10.0,
+      "recovery": 0.3,
+      "rule": "amount_aware",
+      "new_lost": 12011.399,
+      "published_lost": 25941.505
+    }
+  ]
+}

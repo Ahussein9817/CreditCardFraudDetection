@@ -24,6 +24,12 @@ class CostParams:
     recovery_rate: float = 0.0           # share of a MISSED fraud's amount recovered (assumption)
 
 
+def expected_value_alerts(p, amt, params: CostParams):
+    """Alert when the expected loss avoided exceeds the expected cost of the alert."""
+    avoided = p * amt * (1 - params.recovery_rate)
+    return avoided > params.review_cost_per_alert + params.fp_friction_cost * (1 - p)
+
+
 def cost_curve(y, p, amt, params: CostParams, thresholds) -> pd.DataFrame:
     y = np.asarray(y)
     p = np.asarray(p)

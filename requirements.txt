@@ -16,5 +16,9 @@ tabulate==0.10.0
 pytest==9.2.0
 pytest-cov==7.1.0
 ruff==0.17.4
+# scoring endpoint (src/api.py)
+fastapi==0.170.4
+uvicorn==0.54.0
+pydantic==2.14.4
 # Only needed to run the notebooks (not installed/tested in the pinned run):
 # jupyter
